@@ -1,0 +1,6 @@
+# مهسا — مدیریت هوشمند ساختمان
+User-agent: *
+Allow: /
+Disallow: /dist/private/
+
+Sitemap: /sitemap.xml

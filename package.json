@@ -1,0 +1,25 @@
+{
+  "name": "mahsa-smart-building",
+  "version": "1.0.0",
+  "private": true,
+  "description": "مهسا — سامانه مدیریت هوشمند ساختمان (تک‌فایل، فارسی، RTL)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "serve": "node server.mjs",
+    "dev": "node build.mjs && node server.mjs",
+    "test": "node test/smoke.mjs",
+    "test:flows": "node test/flows.mjs",
+    "test:visual": "node test/visual.mjs"
+  },
+  "keywords": ["building-management", "persian", "rtl", "pwa", "static"],
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "playwright": "^1.65.2"
+  }
+}

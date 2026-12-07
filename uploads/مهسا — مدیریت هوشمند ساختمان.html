@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مهسا — مدیریت هوشمند ساختمان</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue: #1D4ED8;
+    --blue-deep: #123B9E;
+    --blue-light: #4F7DF0;
+    --ink: #0F172A;
+    --paper: #FFFFFF;
+    --paper-soft: #F4F7FE;
+    --line: #0F172A;
+    --muted: #5B6B85;
+
+  /* ===== modal system tokens ===== */
+  --border-soft: rgba(15,23,42,0.10);
+  --green: #16A34A;
+  --green-deep: #15803D;
+  --green-soft: #EAF9F0;
+  --danger: #DC2626;
+  --danger-soft: #FDECEC;
+}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:200;}
+.overlay.active{display:flex;}
+.modal-card{background:#fff;border-radius:18px;max-width:640px;width:100%;padding:34px;position:relative;box-shadow:0 24px 60px rgba(15,23,42,0.25);}
+.modal-card.wide{max-width:920px;}
+.modal-close{position:absolute;top:20px;left:20px;background:var(--paper-soft);border:none;width:34px;height:34px;border-radius:9px;font-size:16px;color:var(--muted);}
+.modal-close:hover{color:var(--ink);}
+.modal-card h2{font-size:21px;font-weight:800;margin-bottom:8px;}
+.modal-card p.sub{color:var(--muted);font-size:14px;margin-bottom:22px;}
+.field{margin-bottom:15px;text-align:right;}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;}
+.field input, .field select{width:100%;border:1px solid var(--border-soft);border-radius:9px;padding:12px 14px;font-family:inherit;font-size:14.5px;}
+.field input:focus, .field select:focus{outline:none;border-color:var(--blue);}
+.modal-btn{width:100%;background:var(--ink);color:#fff;border:none;padding:14px;border-radius:10px;font-weight:700;font-size:14.5px;margin-top:6px;}
+.modal-btn:hover{background:var(--blue-deep);}
+.modal-btn.green{background:linear-gradient(135deg, #34D07C, var(--green));color:#08331A;}
+.modal-btn.green:hover{opacity:.92;}
+.error-text{color:var(--danger);font-size:13px;margin-top:8px;display:none;}
+.code-display{text-align:center;background:var(--paper-soft);border-radius:12px;padding:22px;margin-bottom:20px;}
+.code-display .code{font-size:32px;font-weight:800;letter-spacing:4px;color:var(--ink);margin:8px 0;}
+.code-display span{font-size:13px;color:var(--muted);}
+.code-display.blue{background:#EAF0FE;margin-top:0;}
+.code-display.blue .code.blue-text{color:var(--blue-deep);}
+.code-display.green{background:var(--green-soft);margin-top:14px;}
+.code-display.green .code.green-text{color:var(--green-deep);}
+.mgr-choice-tabs{display:flex;gap:10px;margin-bottom:24px;}
+.mgr-choice-btn{flex:1;border:1.5px solid var(--border-soft);background:#fff;color:var(--muted);padding:12px 10px;border-radius:11px;font-weight:700;font-size:13.5px;font-family:inherit;}
+.mgr-choice-btn.active{border-color:var(--blue);color:var(--blue-deep);background:#EAF0FE;}
+.mgr-choice-btn.green.active{border-color:var(--green);color:var(--green-deep);background:var(--green-soft);}
+.field input.green-input{border-color:var(--green);}
+.pw-wrap{position:relative;display:flex;align-items:center;}
+.pw-wrap input{padding-left:44px;}
+.pw-toggle{position:absolute;left:8px;background:none;border:none;font-size:16px;opacity:.6;padding:6px;}
+.pw-toggle.inline{position:static;font-size:14px;padding:2px 4px;opacity:.7;}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border-soft);margin-bottom:22px;overflow-x:auto;}
+.tab-btn{background:none;border:none;padding:10px 15px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;}
+.tab-btn.active{color:var(--blue-deep);border-color:var(--blue);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th, td{padding:9px 8px;border-bottom:1px solid var(--border-soft);text-align:center;}
+th{color:var(--muted);font-weight:600;font-size:12.5px;}
+td input, td select{width:100%;border:1px solid var(--border-soft);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:13px;}
+.save-row{margin-top:14px;text-align:left;}
+.save-row button{background:var(--ink);color:#fff;border:none;padding:10px 22px;border-radius:9px;font-weight:700;font-size:13.5px;}
+.list-item{border:1px solid var(--border-soft);border-radius:11px;padding:13px 15px;margin-bottom:9px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.list-item .meta{color:var(--muted);font-size:12px;margin-top:4px;}
+.pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:100px;}
+.pill.paid, .pill.resolved{background:var(--green-soft);color:var(--green-deep);}
+.pill.pending, .pill.open{background:#FEF3E7;color:#B96A17;}
+.mini-btn{border:1px solid var(--border-soft);background:#fff;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:600;}
+.mini-btn:hover{border-color:var(--blue);color:var(--blue-deep);}
+.send-row{display:flex;gap:10px;margin-top:14px;}
+.send-row input{flex:1;border:1px solid var(--border-soft);border-radius:9px;padding:11px 13px;font-family:inherit;font-size:13.5px;}
+.send-row button{background:var(--ink);color:#fff;border:none;padding:0 18px;border-radius:9px;font-weight:700;}
+.chat-box{border:1px solid var(--border-soft);border-radius:13px;padding:15px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;}
+.bubble{max-width:75%;padding:9px 13px;border-radius:13px;font-size:13.5px;}
+.bubble.mine{align-self:flex-start;background:var(--blue);color:#fff;border-bottom-left-radius:4px;}
+.bubble.theirs{align-self:flex-end;background:var(--paper-soft);border:1px solid var(--border-soft);border-bottom-right-radius:4px;}
+.bubble .who{font-size:10.5px;opacity:.75;margin-bottom:3px;display:block;}
+.empty-note{color:var(--muted);font-size:13.5px;text-align:center;padding:18px 0;}
+
+.ad-banner{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  background:#FFF7E6; border:1px dashed #E9C48B; border-radius:12px; padding:12px 16px; margin-bottom:18px;
+  font-size:13.5px; color:#8A6520;
+}
+.ad-upgrade-btn{ background:none; border:1px solid #C8934D; color:#8A6520; border-radius:100px; padding:7px 14px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+.ad-upgrade-btn:hover{ background:#C8934D; color:#fff; }
+
+.plan-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.plan-pill{ font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:100px; background:#EEF2F9; color:var(--muted); }
+.plan-pill.premium{ background:#FBF1DD; color:#8A6520; }
+.plan-test-btn{ background:none; border:1px dashed rgba(15,23,42,0.25); color:var(--muted); border-radius:100px; padding:5px 12px; font-size:12px; font-family:inherit; cursor:pointer; }
+.plan-test-btn:hover{ border-color:var(--blue); color:var(--blue-deep); }
+.sms-box{ max-width:640px; }
+.sms-box h3{ font-size:16.5px; font-weight:800; margin-bottom:6px; }
+.sms-box .sms-hint{ font-size:13.5px; color:var(--muted); margin-bottom:16px; }
+.sms-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+.sms-row select{ border:1px solid var(--border-soft); border-radius:9px; padding:10px 12px; font-family:inherit; font-size:14px; background:#fff; }
+.sms-count{ font-size:13px; color:var(--muted); }
+.tpl-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.tpl-chip{ background:var(--paper-soft); border:1px solid var(--border-soft); border-radius:100px; padding:7px 13px; font-size:12.5px; font-family:inherit; cursor:pointer; color:var(--ink); }
+.tpl-chip:hover{ border-color:var(--blue); color:var(--blue-deep); }
+.sms-box textarea{ width:100%; min-height:110px; border:1px solid var(--border-soft); border-radius:12px; padding:13px 14px; font-family:inherit; font-size:14.5px; resize:vertical; }
+.sms-box textarea:focus{ outline:none; border-color:var(--blue); }
+.sms-foot{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 14px; font-size:12.5px; color:var(--muted); }
+.sms-note{ background:#FFF7E6; border:1px solid #F0DDB2; color:#8A6520; border-radius:10px; padding:10px 13px; font-size:12.5px; margin-bottom:16px; }
+.premium-lock{ text-align:center; padding:20px 10px; }
+.premium-lock-icon{ font-size:30px; margin-bottom:10px; }
+.premium-lock h3{ font-size:16.5px; font-weight:800; margin-bottom:8px; }
+.premium-lock p{ font-size:14px; color:var(--muted); max-width:52ch; margin:0 auto; }
+#toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:#fff; padding:13px 22px; border-radius:100px; font-size:13.5px;
+  opacity:0; pointer-events:none; transition:.25s; z-index:999;
+}
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Vazirmatn', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  /* ===== pill button style — matches the reference image ===== */
+  .pill-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    background:var(--paper); color:var(--ink);
+    border:2px solid var(--ink); border-radius:100px;
+    padding:16px 32px; font-size:15.5px; font-weight:700;
+    box-shadow:0 10px 0 -4px rgba(15,23,42,0.0), 0 6px 18px rgba(15,23,42,0.12);
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .pill-btn:hover{ transform:translateY(-2px); box-shadow:0 10px 22px rgba(15,23,42,0.18); }
+  .pill-btn.solid{ background:var(--blue); color:#fff; border-color:var(--blue); }
+  .pill-btn.solid:hover{ background:var(--blue-deep); border-color:var(--blue-deep); }
+  .pill-btn.gold{ color:#9C6F32; border-color:#C8934D; }
+  .pill-btn.gold:hover{ background:#FBF1DD; }
+  .pill-btn.small{ padding:11px 22px; font-size:14px; }
+
+  /* ===== nav ===== */
+  header{ position:fixed; top:0; left:0; right:0; z-index:50; padding:22px 0; }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(255,255,255,0.85); backdrop-filter:blur(8px);
+    border:1.5px solid rgba(15,23,42,0.08); border-radius:100px;
+    padding:10px 12px 10px 22px; box-shadow:0 12px 30px rgba(15,23,42,0.06);
+  }
+  .logo{ font-weight:800; font-size:19px; color:var(--ink); }
+  .nav-links{ display:flex; align-items:center; gap:28px; font-size:14.5px; color:var(--muted); }
+  .nav-links button.nav-link-item{ background:none; border:none; font-family:inherit; font-size:inherit; color:inherit; padding:0; }
+  .nav-links button.nav-link-item:hover{ color:var(--blue); }
+  .exit-link{ background:none; border:none; font-family:inherit; font-size:14px; font-weight:700; color:#DC2626; padding:10px 14px; }
+  .exit-link:hover{ text-decoration:underline; }
+  .menu-btn{ display:none; background:none; border:none; font-size:22px; color:var(--ink); }
+
+  /* ===== hero ===== */
+  .hero{ position:relative; min-height:100vh; display:flex; align-items:center; overflow:hidden; }
+  #fiberCanvas{ position:absolute; inset:0; width:100%; height:100%; z-index:0; }
+  .hero-fade{ position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.55) 100%); pointer-events:none; }
+  .hero-inner{ position:relative; z-index:2; width:100%; text-align:center; padding-top:110px; }
+  .eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:var(--blue-deep); background:rgba(29,78,216,0.08); border:1px solid rgba(29,78,216,0.18); padding:8px 18px; border-radius:100px; margin-bottom:28px; }
+
+  .blur-heading{ display:flex; flex-wrap:wrap; justify-content:center; gap:.32em; font-size:clamp(34px,6vw,64px); font-weight:800; line-height:1.25; max-width:16ch; margin:0 auto 26px; color:var(--ink); }
+  .blur-heading .bw{ display:inline-block; will-change:transform,filter,opacity; }
+
+  .hero-sub{ font-size:17px; color:var(--muted); max-width:52ch; margin:0 auto 40px; }
+  .hero-actions{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:64px; }
+
+  @media(max-width:820px){
+    .nav-links{ display:none; }
+    .nav-links.open{
+      display:flex; flex-direction:column; position:absolute; top:64px; right:16px; left:16px;
+      background:#fff; border:1px solid rgba(15,23,42,0.1); border-radius:16px; padding:10px; gap:0;
+      box-shadow:0 18px 40px rgba(15,23,42,0.12);
+    }
+    .nav-links.open button.nav-link-item{ padding:14px 10px; border-bottom:1px solid rgba(15,23,42,0.06); text-align:right; }
+    .nav-links.open button.nav-link-item:last-child{ border-bottom:none; }
+    .menu-btn{ display:block; }
+  }
+
+  /* ===== features / pricing / how sections ===== */
+  .section{ padding:90px 0; }
+  .section-head{ max-width:560px; margin:0 auto 50px; text-align:center; }
+  .section-head h2{ font-size:clamp(26px,4vw,34px); font-weight:800; margin-bottom:12px; }
+  .section-head p{ color:var(--muted); font-size:15.5px; }
+
+  .compare-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .compare-col{ border:1.5px solid rgba(15,23,42,0.1); border-radius:20px; padding:32px; }
+  .compare-col.gold{ background:#FBF1DD; border-color:#E9C48B; }
+  .compare-head{ display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; margin-bottom:20px; }
+  .gold-tag{ font-size:12px; font-weight:700; background:#C8934D; color:#fff; padding:3px 10px; border-radius:100px; }
+  .compare-list{ list-style:none; display:flex; flex-direction:column; gap:13px; }
+  .compare-list li{ font-size:14.5px; color:var(--ink); padding-inline-start:26px; position:relative; }
+  .compare-list li::before{ content:"✓"; position:absolute; inset-inline-start:0; color:var(--blue); font-weight:800; }
+  .compare-col.gold .compare-list li::before{ color:#9C6F32; }
+
+  .why-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .why-card{ padding:8px 4px; }
+  .why-icon{ font-size:28px; margin-bottom:14px; }
+  .why-card h3{ font-size:16.5px; font-weight:800; margin-bottom:8px; }
+  .why-card p{ font-size:14px; color:var(--muted); }
+  @media(max-width:820px){ .why-grid{ grid-template-columns:1fr; } }
+
+  .pricing-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .price-card{ background:#fff; border:1.5px solid rgba(15,23,42,0.1); border-radius:20px; padding:36px; text-align:center; }
+  .price-card.gold{ background:linear-gradient(180deg,#FFFDF7,#FBF1DD); border-color:#C8934D; box-shadow:0 18px 40px rgba(200,147,77,0.18); }
+  .price-tag{ font-size:14px; font-weight:700; color:var(--muted); margin-bottom:10px; }
+  .price-card.gold .price-tag{ color:#9C6F32; }
+  .price-amount{ font-size:30px; font-weight:800; margin-bottom:8px; }
+  .price-amount span{ font-size:14px; font-weight:500; color:var(--muted); }
+  .price-note{ font-size:13.5px; color:var(--muted); }
+  .price-card.featured{ transform:scale(1.03); }
+
+  .steps-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .step-card{ background:#fff; border:1.5px solid rgba(15,23,42,0.1); border-top:3px solid var(--blue); border-radius:16px; padding:28px; }
+  .step-num{ display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; background:var(--blue); color:#fff; border-radius:50%; font-weight:800; font-size:14px; margin-bottom:14px; }
+  .step-card h3{ font-size:16.5px; font-weight:700; margin-bottom:8px; }
+  .step-card p{ font-size:14px; color:var(--muted); }
+
+  @media(max-width:820px){
+    .compare-grid, .pricing-grid, .steps-grid{ grid-template-columns:1fr; }
+    .price-card.featured{ transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <span class="logo">مهسا</span>
+      <div class="nav-links">
+        <button type="button" class="nav-link-item" data-target="features">امکانات</button>
+        <button type="button" class="nav-link-item" data-target="why">چرا مهسا</button>
+        <button type="button" class="nav-link-item" data-target="pricing">قیمت‌گذاری</button>
+        <button type="button" class="nav-link-item" data-target="how">روند کار</button>
+      </div>
+      <button class="exit-link">خروج از سایت</button>
+      <button class="menu-btn" aria-label="منو">☰</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas id="fiberCanvas"></canvas>
+  <div class="hero-fade"></div>
+  <div class="hero-inner wrap">
+    <span class="eyebrow">مهسا · همراه روزمره‌ی مدیر ساختمون</span>
+    <h1 class="blur-heading" id="blurHeading" data-text="نگران نباش، مهسا اینجاست"></h1>
+    <p class="hero-sub">دیگه لازم نیست دنبال رسید بگردی یا تو گروه تلگرام داد بزنی. همه‌چیز همین‌جاست، ساده و روشن.</p>
+    <div class="hero-actions">
+      <button class="pill-btn solid" id="startFreeBtn">شروع رایگان</button>
+      <button class="pill-btn gold" id="startPremiumBtn">شروع برتر</button>
+    </div>
+    <div class="hero-actions" style="margin-top:-40px;">
+      <button class="pill-btn small" id="openManagerBtn">ورود مدیر</button>
+      <button class="pill-btn small" id="openResidentBtn">ورود ساکنین</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>رایگان شروع کن، هروقت خواستی بیشتر بگیر</h2>
+      <p>بیا ببینیم پلن برتر چه چیزایی رو بهت اضافه می‌کنه.</p>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="compare-head"><span>پلن رایگان</span></div>
+        <ul class="compare-list">
+          <li>وضعیت پر یا خالی بودن واحدها</li>
+          <li>پیگیری وضعیت پرداختی هر واحد</li>
+          <li>نمایش موجودی صندوق ساختمان</li>
+          <li>اطلاعیه‌های متنی نامحدود</li>
+          <li>ثبت و پیگیری مشکلات ساختمان</li>
+          <li>پیام‌رسان داخلی با ساکنین</li>
+          <li>تا ۱۰ واحد</li>
+          <li>یه‌کم تبلیغ توی پنل می‌بینی</li>
+        </ul>
+      </div>
+      <div class="compare-col gold">
+        <div class="compare-head"><span>پلن برتر</span><span class="gold-tag">طلایی</span></div>
+        <ul class="compare-list">
+          <li>همه‌ی امکانات پلن رایگان</li>
+          <li>هیچ تبلیغی نمی‌بینی</li>
+          <li>واحد نامحدود</li>
+          <li>مشخص‌کردن مالک یا مستأجر هر واحد</li>
+          <li>پیگیری واحدهای بدهکار و بستانکار</li>
+          <li>ثبت کنتور آب و برق هر واحد</li>
+          <li>تالار گفتگوی ساختمان بین ساکنین</li>
+          <li>پیامک با متنی که خودت می‌نویسی — مثلاً یادآوری شارژ یا هزینه‌ی آسانسور</li>
+          <li>پرداخت آنلاین شارژ داخل سایت</li>
+          <li>گزارش مالی و خروجی PDF برای مجمع</li>
+          <li>چند ساختمان همزمان برای شرکت‌های مدیریت</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why" style="background:#fff;">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>چرا مهسا؟</h2>
+      <p>می‌دونیم گزینه‌های زیادی اون بیرون هست. این‌ها رو دوست داریم درباره‌ی خودمون بگیم:</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">🟢</div>
+        <h3>وقتی می‌گیم رایگان، رایگانه</h3>
+        <p>نه ۴۵ روز آزمایشی، نه محدودیت قایم‌شده. تا ۱۰ واحد برای همیشه مال خودته؛ فقط چند تا تبلیغ کوچیک می‌بینی که با پلن برتر حذف می‌شه.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🔐</div>
+        <h3>خیالت از امنیت راحت باشه</h3>
+        <p>کد ساکنین یه چیزه، رمز خودت یه چیز دیگه. هیچ ساکنی نمی‌تونه سرک بکشه توی پنل مدیریتت.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">💬</div>
+        <h3>حرف زدن با ساکنین، بدون دردسر</h3>
+        <p>پیام‌رسان و اطلاعیه‌های داخل مهسا رایگانه. اگه خواستی پیامک هم بفرستی، توی پلن برتر هست.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">⚡</div>
+        <h3>توی چند دقیقه آماده‌ای</h3>
+        <p>قرار نیست کلی آموزش ببینی یا با پشتیبانی سر و کله بزنی. ثبت‌نام کن، کدتو بگیر، شروع کن.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🎨</div>
+        <h3>قشنگ و ساده، نه شلوغ</h3>
+        <p>همون بار اول که بازش کنی، دستت میاد. نه یه داشبورد که باید یاد بگیری باهاش کنار بیای.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">📌</div>
+        <h3>بدون تعجب توی صورت‌حساب</h3>
+        <p>یه اشتراک سالانه‌ی ثابت، همین. قیمتش از اول مشخصه و شرط و شروط قایم‌شده‌ای نداره.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing" style="background:var(--paper-soft);">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>قیمت‌گذاری</h2>
+      <p>هر وقت خواستی، دستت بازه — بدون قرارداد و بدون تعهد.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tag">رایگان</div>
+        <div class="price-amount">۰ تومان</div>
+        <div class="price-note">تا ۱۰ واحد، همراه با چند تبلیغ کوچیک</div>
+        <button class="pill-btn small" id="pricingFreeBtn" style="margin-top:22px;">شروع رایگان</button>
+      </div>
+      <div class="price-card gold featured" id="premiumCard">
+        <div class="price-tag">پلن برتر</div>
+        <div class="price-amount">۲۰۰,۰۰۰ <span>تومان / سال</span></div>
+        <div class="price-note">بدون تبلیغ، پیامک دلخواه، تالار گفتگو و کلی چیز دیگه</div>
+        <button class="pill-btn gold small" id="pricingPremiumBtn" style="margin-top:22px;">شروع برتر</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>سه قدم، همین</h2>
+      <p>راه‌اندازی مهسا برای ساختمونت بیشتر از چند دقیقه طول نمی‌کشه.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><span class="step-num">۱</span><h3>ثبت‌نام مدیر</h3><p>اطلاعات ساختمون رو وارد می‌کنی و کدت رو می‌گیری.</p></div>
+      <div class="step-card"><span class="step-num">۲</span><h3>دعوت ساکنین</h3><p>کد رو با ساکنین در میون می‌ذاری.</p></div>
+      <div class="step-card"><span class="step-num">۳</span><h3>مدیریت روزانه</h3><p>از اینجا به بعد، همه‌چیز از یک پنل قابل مدیریته.</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<!-- ===== MANAGER MODAL ===== -->
+<div class="overlay" id="managerOverlay">
+  <div class="modal-card wide">
+    <button class="modal-close" data-close="managerOverlay">✕</button>
+
+    <!-- Manager entry: choose new registration vs green-code login -->
+    <div id="mgrEntryChoice">
+      <h2>ورود مدیر ساختمان</h2>
+      <p class="sub">مدیر جدید هستید یا قبلاً ثبت‌نام کرده‌اید؟</p>
+      <div class="mgr-choice-tabs">
+        <button type="button" class="mgr-choice-btn active" id="mgrChoiceNewBtn">ثبت‌نام مدیر جدید</button>
+        <button type="button" class="mgr-choice-btn green" id="mgrChoiceGoldBtn">🟢 ورود با کد سبز</button>
+      </div>
+
+      <!-- Step 1a: new registration -->
+      <div id="mgrSetupStep">
+        <p class="sub">اطلاعات ساختمان را وارد کنید — نسخه‌ی رایگان تا ۱۰ واحد را پشتیبانی می‌کند.</p>
+        <div class="field">
+          <label>نام ساختمان / مجتمع</label>
+          <input type="text" id="bldName" placeholder="مثلاً مجتمع نیلوفر">
+        </div>
+        <div class="field">
+          <label>تعداد کل واحدها (حداکثر ۱۰ در پلن رایگان)</label>
+          <input type="number" id="bldUnits" min="1" max="10" placeholder="مثلاً ۸">
+        </div>
+        <button class="modal-btn" id="createBuildingBtn">ایجاد ساختمان و دریافت کد</button>
+        <p class="error-text" id="mgrSetupError">لطفاً نام ساختمان را وارد کنید و تعداد واحدها را بین ۱ تا ۱۰ انتخاب کنید.</p>
+      </div>
+
+      <!-- Step 1b: green code login -->
+      <div id="mgrGoldStep" style="display:none;">
+        <p class="sub">رمز ورود مدیریتی (کد سبز) که هنگام ثبت‌نام دریافت کردید را وارد کنید تا مستقیم به اتاق فرمان اصلی وصل شوید.</p>
+        <div class="field">
+          <label>رمز ورود مدیر (کد سبز)</label>
+          <div class="pw-wrap">
+            <input type="password" id="goldCodeInput" placeholder="••••••" class="green-input" autocomplete="off">
+            <button type="button" class="pw-toggle" id="goldCodeToggle" aria-label="نمایش رمز">👁</button>
+          </div>
+        </div>
+        <button class="modal-btn green" id="goldLoginBtn">ورود به اتاق فرمان اصلی</button>
+        <p class="error-text" id="goldLoginError">رمز وارد شده صحیح نیست.</p>
+      </div>
+    </div>
+
+    <!-- Step 2: codes shown -->
+    <div id="mgrCodeStep" style="display:none;">
+      <h2>ساختمان شما ساخته شد ✅</h2>
+      <p class="sub">این دو کد با هم فرق دارن — هرکدوم رو جای درستش استفاده کن.</p>
+      <div class="code-display blue">
+        <span>🔵 کد آبی — برای ثبت‌نام ساکنین</span>
+        <div class="code blue-text" id="generatedCode">----</div>
+        <span id="mgrBldNameShow"></span>
+      </div>
+      <div class="code-display green">
+        <span>🟢 رمز ورود مدیر (کد سبز) — فقط مخصوص خودتان</span>
+        <div class="code green-text" id="generatedGoldCode">----</div>
+        <span>این کد فقط باید پیش خودتان بماند. با کسی — حتی ساکنین — در میان نگذارید. جایی یادداشتش کنید، چون دوباره نشانش نمی‌دهیم.</span>
+      </div>
+      <button class="modal-btn" id="goToDashboardBtn">ورود به اتاق فرمان اصلی</button>
+    </div>
+
+    <!-- Step 3: dashboard -->
+    <div id="mgrDashboard" style="display:none;">
+      <h2 id="dashTitle">🟢 اتاق فرمان اصلی</h2>
+      <p class="sub">کد آبی: <b id="dashCode"></b> &nbsp;|&nbsp; کد سبز: <b id="dashGoldCode">••••••</b> <button type="button" class="pw-toggle inline" id="dashGoldToggle" aria-label="نمایش رمز">👁</button></p>
+
+      <div class="plan-row">
+        <span class="plan-pill" id="planPill">پلن رایگان</span>
+        <button type="button" class="plan-test-btn" id="planTestToggle">🧪 حالت آزمایشی: امتحان پلن برتر</button>
+      </div>
+
+      <div class="ad-banner" id="mgrAdBanner">
+        <span>📢 اینجا تبلیغ نشون داده می‌شه — فقط توی پلن رایگان</span>
+        <button type="button" class="ad-upgrade-btn" id="adUpgradeBtn">تبلیغ نمی‌خوام</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="units">واحدها</button>
+        <button class="tab-btn" data-tab="payments">پرداختی‌ها</button>
+        <button class="tab-btn" data-tab="announce">اطلاعیه‌ها</button>
+        <button class="tab-btn" data-tab="issues">مشکلات</button>
+        <button class="tab-btn" data-tab="chat">پیام‌رسان</button>
+        <button class="tab-btn" data-tab="sms">پیامک یادآوری 🔒</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="units">
+        <table id="unitsTable"><thead><tr><th>واحد</th><th>وضعیت</th><th>نوع سکونت</th><th>نام</th><th>موبایل</th></tr></thead><tbody></tbody></table>
+        <div class="save-row"><button id="saveUnitsBtn">ذخیره تغییرات واحدها</button></div>
+      </div>
+
+      <div class="tab-panel" data-panel="payments">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+          <input type="number" id="payUnit" placeholder="شماره واحد" style="flex:1;min-width:100px;border:1px solid var(--line);border-radius:10px;padding:11px;">
+          <input type="text" id="payAmount" placeholder="مبلغ (تومان)" style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:11px;">
+          <button class="mini-btn" id="addPaymentBtn">افزودن</button>
+        </div>
+        <div id="paymentsList"></div>
+      </div>
+
+      <div class="tab-panel" data-panel="announce">
+        <div class="send-row">
+          <input type="text" id="announceText" placeholder="متن اطلاعیه...">
+          <button id="sendAnnounceBtn">ارسال</button>
+        </div>
+        <div id="announceList" style="margin-top:18px;"></div>
+      </div>
+
+      <div class="tab-panel" data-panel="issues">
+        <div id="issuesList"></div>
+      </div>
+
+      <div class="tab-panel" data-panel="chat">
+        <div class="chat-box" id="mgrChatBox"></div>
+        <div class="send-row">
+          <input type="text" id="mgrChatInput" placeholder="پیام خود را بنویسید...">
+          <button id="mgrChatSend">ارسال</button>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="sms">
+        <div class="premium-lock" id="smsLocked">
+          <div class="premium-lock-icon">🔒</div>
+          <h3>پیامک به ساکنین، مخصوص پلن برتره</h3>
+          <p>متنش با خودته — مثلاً «لطفاً هزینه‌ی آسانسور و نظافت رو تا آخر هفته پرداخت کنید» — و برای همه‌ی ساکنین، یا فقط واحدهای بدهکار، آماده‌ی ارسال می‌شه.</p>
+          <button type="button" class="pill-btn gold small" id="smsUpgradeBtn" style="margin-top:18px;">می‌خوام پلن برتر</button>
+        </div>
+
+        <div class="sms-box" id="smsComposer" style="display:none;">
+          <h3>پیامک به ساکنین</h3>
+          <p class="sms-hint">متن رو خودت بنویس، یا از یکی از نمونه‌ها شروع کن و ویرایشش کن.</p>
+          <div class="sms-note">هنوز به پنل پیامک وصل نیستیم؛ فعلاً متن‌ها فقط به‌صورت پیش‌نویس ذخیره می‌شن و پیامکی ارسال نمی‌شه.</div>
+
+          <div class="sms-row">
+            <select id="smsAudience">
+              <option value="all">همه‌ی ساکنین</option>
+              <option value="debtors">فقط واحدهای بدهکار</option>
+            </select>
+            <span class="sms-count" id="smsCount"></span>
+          </div>
+
+          <div class="tpl-row">
+            <button type="button" class="tpl-chip" data-text="سلام، لطفاً شارژ این ماه رو تا پایان هفته پرداخت کنید. ممنون از همکاری‌تون.">یادآوری شارژ</button>
+            <button type="button" class="tpl-chip" data-text="سلام، هزینه‌ی آسانسور و نظافت ساختمان این ماه اعلام شد. لطفاً سهم واحدتون رو پرداخت کنید.">هزینه‌ی آسانسور و نظافت</button>
+            <button type="button" class="tpl-chip" data-text="سلام، جلسه‌ی ساکنین فردا ساعت ۲۰ در لابی برگزار می‌شه. حضورتون مهمه.">دعوت به جلسه</button>
+            <button type="button" class="tpl-chip" data-text="سلام، فردا صبح آب ساختمان به‌خاطر تعمیرات چند ساعتی قطع می‌شه. ببخشید بابت مزاحمت.">قطعی آب</button>
+          </div>
+
+          <textarea id="smsText" maxlength="300" placeholder="متن پیامک رو اینجا بنویس..."></textarea>
+          <div class="sms-foot"><span id="smsCounter">۰ حرف</span><span>حداکثر ۳۰۰ حرف</span></div>
+          <button type="button" class="modal-btn" id="smsSendBtn" style="max-width:260px;">ذخیره‌ی پیش‌نویس</button>
+
+          <h3 style="margin-top:26px;font-size:14.5px;">آخرین پیش‌نویس‌ها</h3>
+          <div id="smsHistory" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== RESIDENT MODAL ===== -->
+<div class="overlay" id="residentOverlay">
+  <div class="modal-card wide">
+    <button class="modal-close" data-close="residentOverlay">✕</button>
+
+    <!-- Step 1: code entry -->
+    <div id="resCodeStep">
+      <h2>ورود ساکنین</h2>
+      <p class="sub">کد آبی را که مدیر در اختیارتان گذاشته وارد کنید.</p>
+      <div class="field">
+        <label>کد آبی</label>
+        <input type="text" id="resCodeInput" placeholder="مثلاً ۴۵۸۲">
+      </div>
+      <button class="modal-btn" id="checkCodeBtn">ادامه</button>
+      <p class="error-text" id="resCodeError">کد وارد شده صحیح نیست.</p>
+    </div>
+
+    <!-- Step 2: register -->
+    <div id="resRegisterStep" style="display:none;">
+      <h2>ثبت‌نام در <span id="resBldName"></span></h2>
+      <p class="sub">اطلاعات خودتان را وارد کنید.</p>
+      <div class="field">
+        <label>نام شما</label>
+        <input type="text" id="resName" placeholder="نام و نام خانوادگی">
+      </div>
+      <div class="field">
+        <label>شماره واحد</label>
+        <input type="number" id="resUnit" min="1" placeholder="مثلاً ۳">
+      </div>
+      <div class="field">
+        <label>نوع سکونت</label>
+        <select id="resType">
+          <option value="مالک">مالک</option>
+          <option value="مستأجر">مستأجر</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>شماره موبایل (اختیاری — برای دریافت پیامک یادآوری از مدیر)</label>
+        <input type="tel" inputmode="numeric" id="resPhone" placeholder="۰۹۱۲۳۴۵۶۷۸۹">
+      </div>
+      <button class="modal-btn" id="registerResidentBtn">ثبت‌نام</button>
+      <p class="error-text" id="resRegisterError">لطفاً همه فیلدها را کامل کنید.</p>
+    </div>
+
+    <!-- Step 3: resident panel -->
+    <div id="resPanel" style="display:none;">
+      <h2>خوش آمدید، <span id="resPanelName"></span></h2>
+      <p class="sub"><span id="resPanelBldName"></span> — واحد <span id="resPanelUnit"></span></p>
+
+      <div class="ad-banner" id="resAdBanner">
+        <span>📢 اینجا تبلیغ نشون داده می‌شه — مدیر ساختمون پلن رایگان داره</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-rtab="announce">اطلاعیه‌ها</button>
+        <button class="tab-btn" data-rtab="report">ثبت مشکل</button>
+        <button class="tab-btn" data-rtab="chat">پیام‌رسان</button>
+      </div>
+
+      <div class="tab-panel active" data-rpanel="announce">
+        <div id="resAnnounceList"></div>
+      </div>
+
+      <div class="tab-panel" data-rpanel="report">
+        <div class="field">
+          <label>توضیح مشکل</label>
+          <input type="text" id="issueText" placeholder="مثلاً چکه کردن لوله در راهرو">
+        </div>
+        <button class="modal-btn" id="submitIssueBtn">ثبت مشکل</button>
+      </div>
+
+      <div class="tab-panel" data-rpanel="chat">
+        <div class="chat-box" id="resChatBox"></div>
+        <div class="send-row">
+          <input type="text" id="resChatInput" placeholder="پیام خود را بنویسید...">
+          <button id="resChatSend">ارسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ============================================================
+// nav: smooth-scroll to sections (no href="#" — avoids the
+// "external link" popup inside sandboxed previews) + mobile menu
+// ============================================================
+(function(){
+  document.querySelectorAll('.nav-link-item').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = document.getElementById(btn.getAttribute('data-target'));
+      if(target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+
+  var menuBtn = document.querySelector('.menu-btn');
+  var navLinks = document.querySelector('.nav-links');
+  if(menuBtn && navLinks){
+    menuBtn.addEventListener('click', function(){
+      navLinks.classList.toggle('open');
+    });
+  }
+})();
+
+// ============================================================
+// GhostFibers — vanilla WebGL2 port (no React/ogl dependency)
+// ============================================================
+(function(){
+  const canvas = document.getElementById('fiberCanvas');
+  const gl = canvas.getContext('webgl2');
+  if(!gl){ canvas.style.display = 'none'; return; }
+
+  const vertexSrc = `#version 300 es
+  in vec2 position;
+  void main(){ gl_Position = vec4(position, 0.0, 1.0); }
+  `;
+
+  const fragmentSrc = `#version 300 es
+  precision highp float;
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform float uSpeed;
+  uniform float uScale;
+  uniform float uRotation;
+  uniform float uLayers;
+  uniform float uWaveAmplitude;
+  uniform float uWaveFrequency;
+  uniform float uWaveSpeed;
+  uniform float uLayerSpeed;
+  uniform float uTwist;
+  uniform float uTwistFrequency;
+  uniform float uTwistSpeed;
+  uniform float uLineFrequency;
+  uniform float uLineSpacing;
+  uniform float uLineSharpness;
+  uniform float uGlowFalloff;
+  uniform float uGlowIntensity;
+  uniform float uBrightness;
+  uniform float uBlueBoost;
+  uniform float uVignette;
+  uniform float uGrain;
+  uniform float uRotationSpeed;
+  uniform float uLightMode;
+  uniform vec3 uLineColor;
+  uniform vec3 uGlowColor;
+  out vec4 fragColor;
+  #define MAX_LAYERS 10
+  mat2 rotate2d(float angle){ float s=sin(angle), c=cos(angle); return mat2(c,-s,s,c); }
+  float grainHash(vec2 p){ p=floor(p); float h=52.9829189*fract(dot(p, vec2(0.065,0.005))); return fract(h); }
+  float layeredGrain(vec2 fp){
+    vec2 p = mod(fp + vec2(uTime*30.0, -uTime*21.0), 1024.0);
+    vec2 r = mat2(0.8,-0.5,0.5,0.8) * p;
+    float g = 0.0;
+    g += 0.40*grainHash(r);
+    g += 0.25*grainHash(r*2.0+17.0);
+    g += 0.20*grainHash(r*4.0+47.0);
+    g += 0.10*grainHash(r*8.0+113.0);
+    g += 0.05*grainHash(r*16.0+191.0);
+    return g;
+  }
+  void main(){
+    vec2 resolution = max(uResolution, vec2(1.0));
+    vec2 uv = (2.0*gl_FragCoord.xy - resolution) / resolution.y;
+    float time = uTime * uSpeed;
+    vec3 backdrop = mix(vec3(0.070588,0.058824,0.090196), vec3(1.0), step(0.5,uLightMode));
+    vec3 centerTone = max(uLineColor*0.85567 - uGlowColor*0.06186, vec3(0.0));
+    vec3 cloudTone = uLineColor*0.19588 + uGlowColor*0.2268;
+    vec2 p = uv;
+    p /= max(uScale, 0.05);
+    p = rotate2d(radians(uRotation) + time*uRotationSpeed) * p;
+    vec3 color = vec3(0.0);
+    float fiberField = 0.0;
+    for(int index=0; index<MAX_LAYERS; index++){
+      float fi = float(index) + 1.0;
+      if(fi > uLayers) break;
+      p += uWaveAmplitude * sin(p.yx*fi*uWaveFrequency + time*(uWaveSpeed + fi*uLayerSpeed));
+      float radius = length(p);
+      float polarAngle = atan(p.y, p.x);
+      polarAngle += sin(radius*uTwistFrequency - time*uTwistSpeed + fi) * uTwist;
+      p = vec2(cos(polarAngle), sin(polarAngle)) * radius;
+      float lines = abs(sin(p.x*(uLineFrequency + fi*uLineSpacing) + sin(p.y*3.0 + time)));
+      lines = pow(max(0.0, 1.0-lines), uLineSharpness);
+      fiberField += lines / fi;
+      color += uLineColor * lines / fi;
+      float glow = exp(-uGlowFalloff * abs(sin(p.x*3.0 + time + fi)));
+      color += uGlowColor * glow * uGlowIntensity / (fi*2.0);
+    }
+    float center = exp(-2.2*dot(uv,uv));
+    color += centerTone * center;
+    float cloud = exp(-1.5*length(uv + vec2(sin(time*0.3)*0.25, cos(time*0.25)*0.18)));
+    color += cloudTone * cloud;
+    float vig = 1.0 - smoothstep(0.35, 1.45, length(uv));
+    color *= mix(1.0-uVignette, 1.0, vig);
+    color = 1.0 - exp(-color*uBrightness);
+    color.b *= uBlueBoost;
+    vec3 outputColor;
+    if(uLightMode > 0.5){
+      float edgeFade = mix(1.0-uVignette, 1.0, vig);
+      float fibers = pow(smoothstep(0.12, 1.05, fiberField) * edgeFade, 1.5);
+      float atmosphere = (center*0.025 + cloud*0.015) * edgeFade;
+      vec3 fiberInk = mix(backdrop, uLineColor, 0.52);
+      vec3 airColor = mix(backdrop, uGlowColor, 0.16);
+      outputColor = mix(backdrop, airColor, atmosphere);
+      outputColor = mix(outputColor, fiberInk, fibers*0.3);
+    } else {
+      outputColor = backdrop + color;
+    }
+    float noise = (layeredGrain(gl_FragCoord.xy) - 0.5) * uGrain;
+    outputColor = clamp(outputColor + noise, 0.0, 1.0);
+    fragColor = vec4(outputColor, 1.0);
+  }
+  `;
+
+  function compile(type, src){
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+      console.warn('GhostFibers shader error:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+  const vs = compile(gl.VERTEX_SHADER, vertexSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fragmentSrc);
+  if(!vs || !fs){ canvas.style.display = 'none'; return; }
+
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program, gl.LINK_STATUS)){
+    console.warn('GhostFibers link error:', gl.getProgramInfoLog(program));
+    canvas.style.display = 'none'; return;
+  }
+  gl.useProgram(program);
+
+  // full-screen triangle
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const posLoc = gl.getAttribLocation(program, 'position');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  function hexToRgb(hex){
+    const v = hex.replace('#','');
+    return [parseInt(v.slice(0,2),16)/255, parseInt(v.slice(2,4),16)/255, parseInt(v.slice(4,6),16)/255];
+  }
+
+  const U = {};
+  ['uResolution','uTime','uSpeed','uScale','uRotation','uRotationSpeed','uLayers','uWaveAmplitude',
+   'uWaveFrequency','uWaveSpeed','uLayerSpeed','uTwist','uTwistFrequency','uTwistSpeed','uLineFrequency',
+   'uLineSpacing','uLineSharpness','uGlowFalloff','uGlowIntensity','uBrightness','uBlueBoost','uVignette',
+   'uGrain','uLightMode','uLineColor','uGlowColor'].forEach(function(name){
+    U[name] = gl.getUniformLocation(program, name);
+  });
+
+  const cfg = {
+    lineColor: hexToRgb('#1D4ED8'),
+    glowColor: hexToRgb('#7CA9FF'),
+    speed: 0.18, scale: 1.7, rotation: 0, rotationSpeed: 0.12,
+    layers: 4, waveAmplitude: 0.015, waveFrequency: 3, waveSpeed: 0.15, layerSpeed: 0.08,
+    twist: 0.1, twistFrequency: 5, twistSpeed: 1.2,
+    lineFrequency: 5, lineSpacing: 2, lineSharpness: 16,
+    glowFalloff: 10, glowIntensity: 1.5, brightness: 1.7, blueBoost: 1.15,
+    vignette: 0.5, grain: 0.035, lightMode: 1
+  };
+
+  gl.uniform1f(U.uSpeed, cfg.speed);
+  gl.uniform1f(U.uScale, cfg.scale);
+  gl.uniform1f(U.uRotation, cfg.rotation);
+  gl.uniform1f(U.uRotationSpeed, cfg.rotationSpeed);
+  gl.uniform1f(U.uLayers, cfg.layers);
+  gl.uniform1f(U.uWaveAmplitude, cfg.waveAmplitude);
+  gl.uniform1f(U.uWaveFrequency, cfg.waveFrequency);
+  gl.uniform1f(U.uWaveSpeed, cfg.waveSpeed);
+  gl.uniform1f(U.uLayerSpeed, cfg.layerSpeed);
+  gl.uniform1f(U.uTwist, cfg.twist);
+  gl.uniform1f(U.uTwistFrequency, cfg.twistFrequency);
+  gl.uniform1f(U.uTwistSpeed, cfg.twistSpeed);
+  gl.uniform1f(U.uLineFrequency, cfg.lineFrequency);
+  gl.uniform1f(U.uLineSpacing, cfg.lineSpacing);
+  gl.uniform1f(U.uLineSharpness, cfg.lineSharpness);
+  gl.uniform1f(U.uGlowFalloff, cfg.glowFalloff);
+  gl.uniform1f(U.uGlowIntensity, cfg.glowIntensity);
+  gl.uniform1f(U.uBrightness, cfg.brightness);
+  gl.uniform1f(U.uBlueBoost, cfg.blueBoost);
+  gl.uniform1f(U.uVignette, cfg.vignette);
+  gl.uniform1f(U.uGrain, cfg.grain);
+  gl.uniform1f(U.uLightMode, cfg.lightMode);
+  gl.uniform3fv(U.uLineColor, cfg.lineColor);
+  gl.uniform3fv(U.uGlowColor, cfg.glowColor);
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if(canvas.width !== w || canvas.height !== h){
+      canvas.width = w; canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(U.uResolution, w, h);
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isVisible = true;
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(function(entries){
+      isVisible = entries[0].isIntersecting;
+    }, { threshold: 0 });
+    io.observe(canvas);
+  }
+
+  let start = performance.now();
+  let lastFrameTime = 0;
+  const frameInterval = 1000 / 30; // cap at ~30fps to leave headroom for scrolling
+  function frame(now){
+    if(!reduceMotion) requestAnimationFrame(frame);
+    if(!isVisible || document.hidden) return;
+    if(now - lastFrameTime < frameInterval) return;
+    lastFrameTime = now;
+    const elapsed = (now - start) / 1000;
+    gl.uniform1f(U.uTime, elapsed);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// ============================================================
+// BlurText — vanilla word-by-word blur reveal
+// ============================================================
+(function(){
+  const el = document.getElementById('blurHeading');
+  if(!el) return;
+  const text = el.getAttribute('data-text') || '';
+  const words = text.split(' ');
+  const delayStep = 90; // ms between words
+
+  words.forEach(function(word, i){
+    const span = document.createElement('span');
+    span.className = 'bw';
+    span.textContent = word;
+    span.style.filter = 'blur(10px)';
+    span.style.opacity = '0';
+    span.style.transform = 'translateY(-30px)';
+    span.style.transition = 'filter .6s cubic-bezier(.22,1,.36,1), opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1)';
+    span.style.transitionDelay = (i * delayStep) + 'ms';
+    el.appendChild(span);
+  });
+
+  function reveal(){
+    el.querySelectorAll('.bw').forEach(function(span){
+      span.style.filter = 'blur(0px)';
+      span.style.opacity = '1';
+      span.style.transform = 'translateY(0)';
+    });
+  }
+
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ reveal(); io.unobserve(entry.target); }
+      });
+    }, { threshold:.2 });
+    io.observe(el);
+  } else {
+    reveal();
+  }
+})();
+
+
+
+(function(){
+
+  // ---------- mobile nav toggle ----------
+  const menuBtn = document.getElementById('menuToggleBtn');
+  const navLinks = document.getElementById('navLinks');
+  if(menuBtn && navLinks){
+    menuBtn.addEventListener('click', function(){
+      navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('.nav-link-item').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        const targetId = btn.getAttribute('data-target');
+        const targetEl = document.getElementById(targetId);
+        navLinks.classList.remove('open');
+        if(targetEl){ targetEl.scrollIntoView({behavior:'smooth', block:'start'}); }
+      });
+    });
+  }
+
+  // ---------- Firebase (shared data across all devices) ----------
+  const FIREBASE_URL = 'https://mahsa-app-4f93d-default-rtdb.firebaseio.com';
+
+  async function fbGet(path){
+    try{
+      const res = await fetch(FIREBASE_URL + '/' + path + '.json');
+      if(!res.ok) return null;
+      return await res.json();
+    }catch(e){ return null; }
+  }
+  async function fbSet(path, value){
+    try{
+      const res = await fetch(FIREBASE_URL + '/' + path + '.json', {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(value)
+      });
+      return res.ok;
+    }catch(e){ return false; }
+  }
+
+  // ---------- local (this device only) storage ----------
+  function localGet(key){
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  }
+  function localSet(key, value){
+    try{ localStorage.setItem(key, value); return true; }catch(e){ return false; }
+  }
+
+  // safe helper: never let a missing element crash the whole script
+  function on(id, event, handler){
+    const el = document.getElementById(id);
+    if(el){ el.addEventListener(event, handler); }
+    return el;
+  }
+
+  function genCode(){ return String(Math.floor(1000 + Math.random()*9000)); }
+  function genGoldenCode(){ return String(Math.floor(100000 + Math.random()*900000)); }
+  function nowStr(){
+    const d = new Date();
+    return d.toLocaleDateString('fa-IR') + ' ' + d.toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  async function loadBuilding(code){
+    return await fbGet('buildings/'+code);
+  }
+  async function saveBuilding(code, building){
+    return await fbSet('buildings/'+code, building);
+  }
+  async function loadBuildingByGoldenCode(goldCode){
+    const buildingCode = await fbGet('golden/'+goldCode);
+    if(!buildingCode) return null;
+    const building = await loadBuilding(buildingCode);
+    return building ? {code: buildingCode, building: building, goldCode: goldCode} : null;
+  }
+
+  let currentManagerCode = null;
+  let currentManagerBuilding = null;
+  let currentManagerGoldCode = null;
+  let currentResidentSession = null; // {code, name, unit, type}
+
+  // ---------- overlay open/close ----------
+  function openOverlay(id){ const el = document.getElementById(id); if(el) el.classList.add('active'); }
+  function closeOverlay(id){ const el = document.getElementById(id); if(el) el.classList.remove('active'); }
+  document.querySelectorAll('[data-close]').forEach(function(btn){
+    btn.addEventListener('click', function(){ closeOverlay(btn.getAttribute('data-close')); });
+  });
+
+  // ---------- MANAGER FLOW ----------
+  function showMgrEntryChoice(defaultTab, hideTabs){
+    document.getElementById('mgrEntryChoice').style.display = 'block';
+    document.getElementById('mgrCodeStep').style.display = 'none';
+    document.getElementById('mgrDashboard').style.display = 'none';
+    const newBtn = document.getElementById('mgrChoiceNewBtn');
+    const goldBtn = document.getElementById('mgrChoiceGoldBtn');
+    const setupStep = document.getElementById('mgrSetupStep');
+    const goldStep = document.getElementById('mgrGoldStep');
+    const tabsWrap = document.querySelector('#mgrEntryChoice .mgr-choice-tabs');
+    if(tabsWrap) tabsWrap.style.display = hideTabs ? 'none' : 'flex';
+    if(defaultTab === 'gold'){
+      newBtn.classList.remove('active'); goldBtn.classList.add('active');
+      setupStep.style.display = 'none'; goldStep.style.display = 'block';
+    } else {
+      goldBtn.classList.remove('active'); newBtn.classList.add('active');
+      goldStep.style.display = 'none'; setupStep.style.display = 'block';
+    }
+  }
+
+  async function tryAutoContinue(){
+    const savedCode = localGet('managerCode');
+    const savedGold = localGet('managerGoldCode');
+    if(savedCode){
+      const building = await loadBuilding(savedCode);
+      if(building){
+        currentManagerCode = savedCode;
+        currentManagerBuilding = building;
+        currentManagerGoldCode = savedGold || '----';
+        showManagerDashboard();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // "شروع رایگان" — straight to the registration form, no tab switcher
+  async function openManagerRegister(){
+    openOverlay('managerOverlay');
+    if(await tryAutoContinue()) return;
+    showMgrEntryChoice('new', true);
+  }
+
+  // "ورود مدیر" — straight to the green-code login, no tab switcher
+  async function openManagerLogin(){
+    openOverlay('managerOverlay');
+    if(await tryAutoContinue()) return;
+    showMgrEntryChoice('gold', true);
+  }
+
+  async function openManager(){
+    openOverlay('managerOverlay');
+    if(await tryAutoContinue()) return;
+    showMgrEntryChoice('new', false);
+  }
+  on('openManagerBtn', 'click', openManagerLogin);
+  on('openManagerBtn2', 'click', openManagerLogin);
+
+  on('mgrChoiceNewBtn', 'click', function(){ showMgrEntryChoice('new'); });
+  on('mgrChoiceGoldBtn', 'click', function(){ showMgrEntryChoice('gold'); });
+
+  on('goldCodeToggle', 'click', function(){
+    const input = document.getElementById('goldCodeInput');
+    if(!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+  });
+
+  let goldVisible = false;
+  on('dashGoldToggle', 'click', function(){
+    goldVisible = !goldVisible;
+    const el = document.getElementById('dashGoldCode');
+    if(!el) return;
+    el.textContent = goldVisible ? (currentManagerGoldCode || '----') : '••••••';
+  });
+
+  on('createBuildingBtn', 'click', async function(){
+    const name = document.getElementById('bldName').value.trim();
+    const units = parseInt(document.getElementById('bldUnits').value, 10);
+    const errEl = document.getElementById('mgrSetupError');
+    if(!name || !units || units < 1 || units > 10){
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    const code = genCode();
+    const goldCode = genGoldenCode();
+    const unitList = [];
+    for(let i=1;i<=units;i++){
+      unitList.push({num:i, status:'empty', type:'', occupant:'', phone:''});
+    }
+    const building = {
+      name: name, unitCount: units, code: code,
+      units: unitList, payments: [], announcements: [], issues: [], messages: [],
+      plan: 'free', smsDrafts: []
+    };
+    await saveBuilding(code, building);
+    await fbSet('golden/'+goldCode, code);
+    localSet('managerCode', code);
+    localSet('managerGoldCode', goldCode);
+    currentManagerCode = code;
+    currentManagerBuilding = building;
+    currentManagerGoldCode = goldCode;
+
+    document.getElementById('generatedCode').textContent = code;
+    document.getElementById('generatedGoldCode').textContent = goldCode;
+    document.getElementById('mgrBldNameShow').textContent = name;
+    document.getElementById('mgrEntryChoice').style.display = 'none';
+    document.getElementById('mgrCodeStep').style.display = 'block';
+  });
+
+  on('goldLoginBtn', 'click', async function(){
+    const code = document.getElementById('goldCodeInput').value.trim();
+    const errEl = document.getElementById('goldLoginError');
+    if(!code){ errEl.style.display = 'block'; return; }
+    const result = await loadBuildingByGoldenCode(code);
+    if(!result){
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    currentManagerCode = result.code;
+    currentManagerBuilding = result.building;
+    currentManagerGoldCode = result.goldCode;
+    localSet('managerCode', result.code);
+    localSet('managerGoldCode', result.goldCode);
+    showManagerDashboard();
+  });
+
+  on('goToDashboardBtn', 'click', showManagerDashboard);
+
+  function showManagerDashboard(){
+    document.getElementById('mgrEntryChoice').style.display = 'none';
+    document.getElementById('mgrCodeStep').style.display = 'none';
+    document.getElementById('mgrDashboard').style.display = 'block';
+    document.getElementById('dashTitle').textContent = '🔑 اتاق فرمان اصلی — ' + currentManagerBuilding.name;
+    document.getElementById('dashCode').textContent = currentManagerCode;
+    goldVisible = false;
+    document.getElementById('dashGoldCode').textContent = '••••••';
+    renderUnitsTable();
+    renderPayments();
+    renderAnnouncements(false);
+    renderIssues();
+    renderChat('mgrChatBox', false);
+    applyPlanUI();
+  }
+
+  // tabs (manager)
+  document.querySelectorAll('#mgrDashboard .tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#mgrDashboard .tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('#mgrDashboard .tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector('#mgrDashboard [data-panel="'+btn.getAttribute('data-tab')+'"]').classList.add('active');
+    });
+  });
+
+  function renderUnitsTable(){
+    const tbody = document.querySelector('#unitsTable tbody');
+    tbody.innerHTML = '';
+    currentManagerBuilding.units.forEach(function(u, idx){
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>'+u.num+'</td>'+
+        '<td><select data-idx="'+idx+'" data-f="status"><option value="empty"'+(u.status==='empty'?' selected':'')+'>خالی</option><option value="full"'+(u.status==='full'?' selected':'')+'>پر</option></select></td>'+
+        '<td><select data-idx="'+idx+'" data-f="type"><option value=""'+(u.type===''?' selected':'')+'>—</option><option value="مالک"'+(u.type==='مالک'?' selected':'')+'>مالک</option><option value="مستأجر"'+(u.type==='مستأجر'?' selected':'')+'>مستأجر</option></select></td>'+
+        '<td><input type="text" data-idx="'+idx+'" data-f="occupant" value="'+(u.occupant||'')+'" placeholder="نام"></td>'+
+        '<td><input type="tel" inputmode="numeric" data-idx="'+idx+'" data-f="phone" value="'+(u.phone||'')+'" placeholder="۰۹۱۲..."></td>';
+      tbody.appendChild(tr);
+    });
+  }
+  on('saveUnitsBtn', 'click', async function(){
+    document.querySelectorAll('#unitsTable select, #unitsTable input').forEach(function(el){
+      const idx = parseInt(el.getAttribute('data-idx'),10);
+      const f = el.getAttribute('data-f');
+      currentManagerBuilding.units[idx][f] = el.value;
+    });
+    await saveBuilding(currentManagerCode, currentManagerBuilding);
+    this.textContent = 'ذخیره شد ✓';
+    const btn = this;
+    setTimeout(function(){ btn.textContent = 'ذخیره تغییرات واحدها'; }, 1600);
+  });
+
+  function renderPayments(){
+    const list = document.getElementById('paymentsList');
+    if(currentManagerBuilding.payments.length === 0){
+      list.innerHTML = '<p class="empty-note">هنوز پرداختی ثبت نشده.</p>';
+      return;
+    }
+    list.innerHTML = '';
+    currentManagerBuilding.payments.forEach(function(p, idx){
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML =
+        '<div><b>واحد '+p.unit+'</b> — '+p.amount+' تومان'+
+        '<div class="meta">'+p.time+'</div></div>'+
+        '<div style="display:flex;align-items:center;gap:8px;">'+
+        '<span class="pill '+(p.status==='paid'?'paid':'pending')+'">'+(p.status==='paid'?'پرداخت‌شده':'در انتظار')+'</span>'+
+        '<button class="mini-btn" data-toggle-pay="'+idx+'">تغییر وضعیت</button></div>';
+      list.appendChild(div);
+    });
+    list.querySelectorAll('[data-toggle-pay]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        const idx = parseInt(btn.getAttribute('data-toggle-pay'),10);
+        currentManagerBuilding.payments[idx].status = currentManagerBuilding.payments[idx].status === 'paid' ? 'pending' : 'paid';
+        await saveBuilding(currentManagerCode, currentManagerBuilding);
+        renderPayments();
+      });
+    });
+  }
+  on('addPaymentBtn', 'click', async function(){
+    const unit = document.getElementById('payUnit').value.trim();
+    const amount = document.getElementById('payAmount').value.trim();
+    if(!unit || !amount) return;
+    currentManagerBuilding.payments.unshift({unit:unit, amount:amount, status:'pending', time: nowStr()});
+    await saveBuilding(currentManagerCode, currentManagerBuilding);
+    document.getElementById('payUnit').value = '';
+    document.getElementById('payAmount').value = '';
+    renderPayments();
+  });
+
+  function renderAnnouncements(isResident){
+    const list = document.getElementById(isResident ? 'resAnnounceList' : 'announceList');
+    const src = isResident ? currentResidentSession.building : currentManagerBuilding;
+    if(!src.announcements.length){
+      list.innerHTML = '<p class="empty-note">اطلاعیه‌ای ثبت نشده.</p>';
+      return;
+    }
+    list.innerHTML = '';
+    src.announcements.forEach(function(a){
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = '<div>'+a.text+'<div class="meta">'+a.time+'</div></div>';
+      list.appendChild(div);
+    });
+  }
+  on('sendAnnounceBtn', 'click', async function(){
+    const input = document.getElementById('announceText');
+    const text = input.value.trim();
+    if(!text) return;
+    currentManagerBuilding.announcements.unshift({text:text, time:nowStr()});
+    await saveBuilding(currentManagerCode, currentManagerBuilding);
+    input.value = '';
+    renderAnnouncements(false);
+  });
+
+  function renderIssues(){
+    const list = document.getElementById('issuesList');
+    if(!currentManagerBuilding.issues.length){
+      list.innerHTML = '<p class="empty-note">مشکلی ثبت نشده.</p>';
+      return;
+    }
+    list.innerHTML = '';
+    currentManagerBuilding.issues.forEach(function(iss, idx){
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML =
+        '<div><b>واحد '+iss.unit+'</b> ('+iss.name+') — '+iss.text+
+        '<div class="meta">'+iss.time+'</div></div>'+
+        '<div style="display:flex;align-items:center;gap:8px;">'+
+        '<span class="pill '+(iss.resolved?'resolved':'open')+'">'+(iss.resolved?'حل شده':'باز')+'</span>'+
+        (iss.resolved ? '' : '<button class="mini-btn" data-resolve="'+idx+'">علامت به‌عنوان حل‌شده</button>')+
+        '</div>';
+      list.appendChild(div);
+    });
+    list.querySelectorAll('[data-resolve]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        const idx = parseInt(btn.getAttribute('data-resolve'),10);
+        currentManagerBuilding.issues[idx].resolved = true;
+        await saveBuilding(currentManagerCode, currentManagerBuilding);
+        renderIssues();
+      });
+    });
+  }
+
+  function renderChat(boxId, isResident){
+    const box = document.getElementById(boxId);
+    const src = isResident ? currentResidentSession.building : currentManagerBuilding;
+    if(!src.messages.length){
+      box.innerHTML = '<p class="empty-note">هنوز پیامی ارسال نشده.</p>';
+      return;
+    }
+    box.innerHTML = '';
+    src.messages.forEach(function(m){
+      const mine = isResident ? (m.from === currentResidentSession.name) : (m.from === 'مدیر');
+      const div = document.createElement('div');
+      div.className = 'bubble ' + (mine ? 'mine' : 'theirs');
+      div.innerHTML = '<span class="who">'+m.from+'</span>'+m.text;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  on('mgrChatSend', 'click', async function(){
+    const input = document.getElementById('mgrChatInput');
+    const text = input.value.trim();
+    if(!text) return;
+    currentManagerBuilding.messages.push({from:'مدیر', text:text, time:nowStr()});
+    await saveBuilding(currentManagerCode, currentManagerBuilding);
+    input.value = '';
+    renderChat('mgrChatBox', false);
+  });
+
+  // ---------- RESIDENT FLOW ----------
+  async function openResident(){
+    openOverlay('residentOverlay');
+    const savedRaw = localGet('residentSession');
+    if(savedRaw){
+      const saved = JSON.parse(savedRaw);
+      const building = await loadBuilding(saved.code);
+      if(building){
+        currentResidentSession = {code:saved.code, name:saved.name, unit:saved.unit, type:saved.type, building:building};
+        showResidentPanel();
+        return;
+      }
+    }
+    document.getElementById('resCodeStep').style.display = 'block';
+    document.getElementById('resRegisterStep').style.display = 'none';
+    document.getElementById('resPanel').style.display = 'none';
+  }
+  on('openResidentBtn', 'click', openResident);
+  on('openResidentBtn2', 'click', openResident);
+
+  let pendingBuilding = null;
+  let pendingCode = null;
+
+  on('checkCodeBtn', 'click', async function(){
+    const code = document.getElementById('resCodeInput').value.trim();
+    const errEl = document.getElementById('resCodeError');
+    const building = await loadBuilding(code);
+    if(!building){
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    pendingBuilding = building;
+    pendingCode = code;
+    document.getElementById('resBldName').textContent = building.name;
+    document.getElementById('resCodeStep').style.display = 'none';
+    document.getElementById('resRegisterStep').style.display = 'block';
+  });
+
+  on('registerResidentBtn', 'click', async function(){
+    const name = document.getElementById('resName').value.trim();
+    const unit = parseInt(document.getElementById('resUnit').value, 10);
+    const type = document.getElementById('resType').value;
+    const errEl = document.getElementById('resRegisterError');
+    if(!name || !unit){
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+
+    const unitObj = pendingBuilding.units.find(u => u.num === unit);
+    if(unitObj){
+      unitObj.status = 'full';
+      unitObj.type = type;
+      unitObj.occupant = name;
+      unitObj.phone = (document.getElementById('resPhone').value || '').trim();
+    }
+    await saveBuilding(pendingCode, pendingBuilding);
+    localSet('residentSession', JSON.stringify({code:pendingCode, name:name, unit:unit, type:type}));
+
+    currentResidentSession = {code:pendingCode, name:name, unit:unit, type:type, building:pendingBuilding};
+    showResidentPanel();
+  });
+
+  function showResidentPanel(){
+    document.getElementById('resCodeStep').style.display = 'none';
+    document.getElementById('resRegisterStep').style.display = 'none';
+    document.getElementById('resPanel').style.display = 'block';
+    document.getElementById('resPanelName').textContent = currentResidentSession.name;
+    document.getElementById('resPanelBldName').textContent = currentResidentSession.building.name;
+    document.getElementById('resPanelUnit').textContent = currentResidentSession.unit;
+    renderAnnouncements(true);
+    renderChat('resChatBox', true);
+    const rb = document.getElementById('resAdBanner');
+    if(rb) rb.style.display = isPremium(currentResidentSession.building) ? 'none' : 'flex';
+  }
+
+  // tabs (resident)
+  document.querySelectorAll('#resPanel .tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#resPanel .tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('#resPanel .tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector('#resPanel [data-rpanel="'+btn.getAttribute('data-rtab')+'"]').classList.add('active');
+    });
+  });
+
+  on('submitIssueBtn', 'click', async function(){
+    const input = document.getElementById('issueText');
+    const text = input.value.trim();
+    if(!text) return;
+    currentResidentSession.building.issues.unshift({
+      unit: currentResidentSession.unit, name: currentResidentSession.name,
+      text: text, time: nowStr(), resolved: false
+    });
+    await saveBuilding(currentResidentSession.code, currentResidentSession.building);
+    input.value = '';
+    alert('مشکل شما برای مدیر ساختمان ثبت شد.');
+  });
+
+  on('resChatSend', 'click', async function(){
+    const input = document.getElementById('resChatInput');
+    const text = input.value.trim();
+    if(!text) return;
+    currentResidentSession.building.messages.push({from:currentResidentSession.name, text:text, time:nowStr()});
+    await saveBuilding(currentResidentSession.code, currentResidentSession.building);
+    input.value = '';
+    renderChat('resChatBox', true);
+  });
+
+  // ---------- FEEDBACK ----------
+  let selectedRating = null;
+  document.querySelectorAll('.rate-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.rate-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedRating = btn.getAttribute('data-rate');
+    });
+  });
+  on('submitFeedback', 'click', async function(){
+    const text = document.getElementById('feedbackText').value.trim();
+    const key = Date.now();
+    await fbSet('feedback/'+key, {rating: selectedRating, text: text, time: nowStr()});
+    document.getElementById('feedbackMsg').style.display = 'block';
+    document.getElementById('feedbackText').value = '';
+  });
+
+  // ---------- plan (free / premium) ----------
+  function isPremium(b){ return !!(b && b.plan === 'premium'); }
+
+  function applyPlanUI(){
+    const b = currentManagerBuilding;
+    if(!b) return;
+    const prem = isPremium(b);
+    const pill = document.getElementById('planPill');
+    if(pill){ pill.textContent = prem ? 'پلن برتر ✨' : 'پلن رایگان'; pill.classList.toggle('premium', prem); }
+    const tog = document.getElementById('planTestToggle');
+    if(tog) tog.textContent = prem ? '🧪 حالت آزمایشی: برگشت به رایگان' : '🧪 حالت آزمایشی: امتحان پلن برتر';
+    const ad = document.getElementById('mgrAdBanner');
+    if(ad) ad.style.display = prem ? 'none' : 'flex';
+    const tab = document.querySelector('#mgrDashboard [data-tab="sms"]');
+    if(tab) tab.textContent = prem ? 'پیامک یادآوری' : 'پیامک یادآوری 🔒';
+    const locked = document.getElementById('smsLocked');
+    const composer = document.getElementById('smsComposer');
+    if(locked) locked.style.display = prem ? 'none' : 'block';
+    if(composer) composer.style.display = prem ? 'block' : 'none';
+    if(prem){ updateSmsCount(); renderSmsHistory(); }
+  }
+
+  on('planTestToggle', 'click', async function(){
+    const b = currentManagerBuilding;
+    if(!b) return;
+    b.plan = isPremium(b) ? 'free' : 'premium';
+    await saveBuilding(currentManagerCode, b);
+    applyPlanUI();
+    toast(isPremium(b) ? 'پلن برتر برای تست فعال شد؛ تبلیغ‌ها رفتن و پیامک باز شد.' : 'برگشتیم به پلن رایگان.');
+  });
+  function upgradeHint(){
+    toast('پرداخت آنلاین هنوز راه نیفتاده؛ تا اون موقع می‌تونی با دکمه‌ی «حالت آزمایشی» پلن برتر رو امتحان کنی.');
+  }
+  on('adUpgradeBtn', 'click', upgradeHint);
+  on('smsUpgradeBtn', 'click', upgradeHint);
+
+  // ---------- SMS composer (premium) ----------
+  function smsRecipients(){
+    const b = currentManagerBuilding;
+    if(!b) return [];
+    const aud = document.getElementById('smsAudience').value;
+    const debtorUnits = new Set((b.payments || []).filter(function(p){ return p.status !== 'paid'; }).map(function(p){ return String(p.unit); }));
+    return b.units.filter(function(u){
+      if(!u.phone) return false;
+      return aud === 'debtors' ? debtorUnits.has(String(u.num)) : true;
+    });
+  }
+  function updateSmsCount(){
+    const el = document.getElementById('smsCount');
+    if(!el) return;
+    const n = smsRecipients().length;
+    el.textContent = n ? (n.toLocaleString('fa-IR') + ' نفر شماره‌ی موبایل ثبت کرده‌ن') : 'هنوز شماره‌ای برای این گروه ثبت نشده';
+  }
+  on('smsAudience', 'change', updateSmsCount);
+  document.querySelectorAll('.tpl-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      const t = document.getElementById('smsText');
+      t.value = chip.getAttribute('data-text') || '';
+      t.dispatchEvent(new Event('input'));
+      t.focus();
+    });
+  });
+  on('smsText', 'input', function(){
+    const c = document.getElementById('smsCounter');
+    if(c) c.textContent = this.value.length.toLocaleString('fa-IR') + ' حرف';
+  });
+  function renderSmsHistory(){
+    const box = document.getElementById('smsHistory');
+    if(!box) return;
+    const list = (currentManagerBuilding && currentManagerBuilding.smsDrafts) || [];
+    box.innerHTML = '';
+    if(!list.length){
+      const p = document.createElement('p'); p.className = 'empty-note'; p.textContent = 'هنوز پیش‌نویسی ذخیره نکردی.';
+      box.appendChild(p); return;
+    }
+    list.forEach(function(d){
+      const div = document.createElement('div'); div.className = 'list-item';
+      const inner = document.createElement('div');
+      const t = document.createElement('div'); t.textContent = d.text;
+      const m = document.createElement('div'); m.className = 'meta';
+      m.textContent = (d.audience === 'debtors' ? 'فقط بدهکارها' : 'همه‌ی ساکنین') + ' · ' + d.time;
+      inner.appendChild(t); inner.appendChild(m); div.appendChild(inner); box.appendChild(div);
+    });
+  }
+  on('smsSendBtn', 'click', async function(){
+    const b = currentManagerBuilding;
+    if(!b || !isPremium(b)) return;
+    const ta = document.getElementById('smsText');
+    const text = ta.value.trim();
+    if(!text){ toast('اول متن پیامک رو بنویس.'); return; }
+    b.smsDrafts = b.smsDrafts || [];
+    b.smsDrafts.unshift({ text: text, audience: document.getElementById('smsAudience').value, count: smsRecipients().length, time: nowStr() });
+    b.smsDrafts = b.smsDrafts.slice(0, 10);
+    await saveBuilding(currentManagerCode, b);
+    ta.value = ''; ta.dispatchEvent(new Event('input'));
+    renderSmsHistory();
+    toast('پیش‌نویس ذخیره شد. هنوز پیامکی ارسال نمی‌شه.');
+  });
+
+  // ---------- toast helper ----------
+  function toast(msg){
+    let el = document.getElementById('toast');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  // ---------- hero / pricing button wiring ----------
+  on('startFreeBtn', 'click', openManagerRegister);
+  on('pricingFreeBtn', 'click', openManagerRegister);
+  on('startPremiumBtn', 'click', function(){ toast('این پلن به‌زودی راه‌اندازی می‌شود 🎉'); });
+  on('pricingPremiumBtn', 'click', function(){ toast('این پلن به‌زودی راه‌اندازی می‌شود 🎉'); });
+
+})();
+</script>
+
+</body>
+</html>

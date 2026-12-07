@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 950 } });
+const errs = [];
+p.on('pageerror', e => errs.push(e.message));
+await p.goto('file:///home/user/mahsa/dist/index.html');
+await p.waitForTimeout(700);
+await p.evaluate(() => M.Router.go('login'));
+await p.waitForTimeout(700);
+await p.screenshot({ path: 'shots/60-login.png' });
+await p.evaluate(() => M.Router.go('register'));
+await p.waitForTimeout(700);
+await p.screenshot({ path: 'shots/61-register.png' });
+await p.evaluate(() => M.Router.go('resident-login'));
+await p.waitForTimeout(700);
+await p.screenshot({ path: 'shots/62-resident-login.png' });
+console.log('errors', errs);
+await b.close();
